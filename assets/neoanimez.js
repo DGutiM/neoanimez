@@ -56,7 +56,7 @@ const ANALYTICS_ID = 'G-SF806D05CQ';
 const COOKIE_CONSENT_KEY = 'neoanimez_cookie_consent_v1';
 const TITLE_DISPLAY_MODE_KEY = 'neoanimez_title_display_mode_v1';
 const ADULT_CONTENT_KEY = 'neoanimez_adult_content_v1';
-const APP_VERSION = '20261208-sources-133d162c3b';
+const APP_VERSION = '20261208-sources-09acc6e776';
 const CATALOG_VERSION = APP_VERSION;
 const CATALOG_DETAIL_BLOCKS = 24;
 const CATALOG_INDEX_URL = `anime-index.json?v=${CATALOG_VERSION}`;
@@ -1022,6 +1022,11 @@ function catalogUnavailableMarkup() {
     : '<div class="no-res" role="status">No se pudo cargar el catálogo. Tu lista sigue guardada.<br><button class="load-retry-btn" type="button" onclick="loadCatalogInterface()">Reintentar carga</button></div>';
 }
 
+function publicGuideAnimeId() {
+  if (window.location.search) return 0;
+  return Number(/^#anime-([1-9]\d{0,8})$/.exec(window.location.hash)?.[1] || 0);
+}
+
 function loadCatalogInterface() {
   if (catalogLoadPromise) return catalogLoadPromise;
   setDiscoveryLoading(true);
@@ -1040,6 +1045,14 @@ function loadCatalogInterface() {
       if (document.getElementById('titleSearchInput')?.value) performTitleSearch();
       if (rankingLoaded && loaded) renderCommunityRanking();
       if (loaded && upcomingPayload) await loadUpcomingRanking();
+      if (loaded && publicGuideAnimeId()) {
+        const anime = getAnimeById(publicGuideAnimeId());
+        history.replaceState(history.state, '', window.location.pathname);
+        if (anime && isAnimeVisible(anime)) {
+          showScreen('search');
+          openAnimeModal(anime);
+        }
+      }
       return loaded;
     } finally {
       setDiscoveryLoading(false);
@@ -9849,7 +9862,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const storedUser = readStoredSupabaseUser();
   if (storedUser && !passwordJustUpdated) setCurrentUser(storedUser);
   const initialScreen = getInitialScreen({ user: currentUser, recovery: isRecoveryUrl(), passwordUpdated: passwordJustUpdated, authRedirect: !!(authUrlState.code || authUrlState.accessToken) });
-  let initialRoutePending = !sharedSagaId;
+  let initialRoutePending = !sharedSagaId && !publicGuideAnimeId();
   const keepChosenScreen = () => { initialRoutePending = false; };
   document.addEventListener('pointerdown', keepChosenScreen, { once: true });
   document.addEventListener('keydown', keepChosenScreen, { once: true });

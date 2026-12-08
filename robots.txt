@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://neoanimez.com/sitemap.xml
+Sitemap: https://www.neoanimez.com/sitemap.xml

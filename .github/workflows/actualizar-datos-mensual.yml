@@ -82,6 +82,7 @@ jobs:
           node --test scripts/test_*.cjs
           python3 scripts/auditar_index_html.py
           python3 scripts/verificar_publicacion.py
+          python3 -m unittest discover -s scripts -p 'test_fichas_seo.py'
           python3 scripts/actualizar_extras_anime.py --validate
           git diff --check
 

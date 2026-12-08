@@ -95,7 +95,7 @@ test('loading and failed states offer appropriate feedback without requiring a p
 });
 test('catalogue retry is deduplicated and restores search, lists and selected filters',async()=>{
   let resolve;const events=[];
-  const ctx=scope(['loadCatalogInterface'],{catalogLoadPromise:null,currentUser:{id:'fake'},catalogFilterRequested:true,rankingLoaded:true,upcomingPayload:{},
+  const ctx=scope(['publicGuideAnimeId','loadCatalogInterface'],{window:{location:{hash:'',search:''}},catalogLoadPromise:null,currentUser:{id:'fake'},catalogFilterRequested:true,rankingLoaded:true,upcomingPayload:{},
     document:{getElementById:()=>({value:'frieren'})},loadDB:()=>new Promise(r=>resolve=r),
     setDiscoveryLoading:v=>events.push(v?'loading':'ready'),renderDiscoveryShelf:()=>events.push('shelf'),updateAdultContentUI(){},
     renderUserLists:()=>events.push('list'),applyFilters:()=>events.push('filters'),performTitleSearch:()=>events.push('search'),

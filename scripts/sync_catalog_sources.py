@@ -35,6 +35,7 @@ def digest(path):
 
 def publication_files(root):
     paths = DATA_FILES + RELEASE_FILES
+    paths += [str(path.relative_to(root)) for path in sorted((root / "anime").rglob("index.html"))]
     for directory in REQUIRED_DIRS:
         paths += [str(path.relative_to(root)) for path in sorted((root / directory).glob("*.json"))]
     return paths
@@ -213,6 +214,7 @@ def sync(stage, root, args, report):
     schedule["stats"]["remote_source"] = schedule["source"]
     atomic_json(schedule_path, schedule)
     run(stage, "generar_catalogo_web.py")
+    run(stage, "generar_fichas_seo.py")
     run(stage, "actualizar_extras_anime.py", *( ["--offline"] if args.offline else [] ))
     report["extras"] = read_json(stage / "cache" / "extras-report.json", {})
     report.update(initial_count=len(before), final_count=len(catalog), added=added, network=client.stats)

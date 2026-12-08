@@ -15,12 +15,13 @@ http.createServer((req,res) => {
     res.setHeader('Cache-Control','no-store');
     res.end(fs.readFileSync(path.join(__dirname,'fixtures/auth-preview.js'))); return;
   }
-  if (mock && name === 'service-worker.js') {
+  if (mock && name === 'service-worker.js' && !process.argv.includes('--with-worker')) {
     res.setHeader('Content-Type',types['.js']);
     res.setHeader('Cache-Control','no-store');
     res.end("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister()));"); return;
   }
-  if (name.includes('..') || !(publicFiles.has(name) || /^(assets|anime-details|anime-timelines|anime-extras)\/[a-zA-Z0-9_.-]+\.(js|css|json)$/.test(name))) { res.writeHead(404).end(); return; }
+  if (/^anime\/(?:[a-z0-9-]+\/)?$/.test(name)) name += 'index.html';
+  if (name.includes('..') || !(publicFiles.has(name) || /^anime\/(?:[a-z0-9-]+\/)?index\.html$/.test(name) || /^(assets|anime-details|anime-timelines|anime-extras)\/[a-zA-Z0-9_.-]+\.(js|css|json)$/.test(name))) { res.writeHead(404).end(); return; }
   const file=path.join(root,name);
   if (!fs.existsSync(file)) { res.writeHead(404).end(); return; }
   res.setHeader('Content-Type',types[path.extname(name)] || 'text/plain');

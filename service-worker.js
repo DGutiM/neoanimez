@@ -1,4 +1,4 @@
-const CACHE_VERSION = '20261208-sources-133d162c3b';
+const CACHE_VERSION = '20261208-sources-09acc6e776';
 const SHELL_CACHE = `neoanimez-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `neoanimez-data-${CACHE_VERSION}`;
 
@@ -119,6 +119,11 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   if (request.mode === 'navigate') {
+    const path = new URL(request.url).pathname;
+    if (path === '/anime' || path.startsWith('/anime/')) {
+      event.respondWith(networkFirst(request, SHELL_CACHE));
+      return;
+    }
     event.respondWith(navigationFallback(request));
     return;
   }
