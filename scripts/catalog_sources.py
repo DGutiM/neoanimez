@@ -260,6 +260,7 @@ class CatalogClient:
         if resource not in {"episodes", "themes", "recommendations"}:
             raise ValueError("Recurso no permitido")
         errors = []
+        missing = 0
         for provider in BASES:
             try:
                 items, seen = [], set()
@@ -296,8 +297,11 @@ class CatalogClient:
                 raise SourceError("Demasiadas paginas de episodios")
             except SourceError as error:
                 errors.append(str(error))
+                missing += isinstance(error, NotFound)
                 if "Acceso rechazado" in str(error) or "Limite de" in str(error):
                     raise
+        if missing == len(BASES):
+            raise NotFound("; ".join(errors))
         raise SourceError("; ".join(errors))
 
 

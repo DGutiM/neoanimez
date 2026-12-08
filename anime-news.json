@@ -1,79 +1,36 @@
 {
-  "month": "2026-10",
-  "title": "Novedades de Octubre",
-  "subtitle": "Noticias y eventos de anime que estamos siguiendo este mes en NeoAnimeZ.",
-  "updated_at": "2026-10-25T09:07:12+00:00",
-  "source_note": "Selección editorial de titulares enlazados. NeoAnimeZ muestra resumen propio y no copia artículos completos.",
+  "month": "2026-12",
+  "title": "Novedades de diciembre",
+  "subtitle": "Fechas para seguir este diciembre.",
+  "updated_at": "2026-12-08",
+  "source_note": "Selección de NeoAnimeZ a partir de los anuncios oficiales. Las fechas corresponden al evento o al estreno anunciado.",
   "items": [
     {
-      "title": "Manhwa-Based Live-Action Series The Blue Road Set to Premiere on November 20",
-      "summary": "Netflix also releases show's 1st poster, trailer",
-      "date": "2026-10-04",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/news/2026-10-04/manhwa-based-live-action-series-the-blue-road-set-to-premiere-on-november-20/.242463",
-      "tags": [
-        "Tráiler",
-        "Estrenos"
-      ],
-      "priority": 54
+      "title": "Jump Festa 2027 se celebra este diciembre",
+      "summary": "Aunque lleva 2027 en el nombre, el encuentro de Shueisha tendrá lugar el 19 y el 20 de diciembre de 2026 en Makuhari Messe, Japón.",
+      "date": "2026-12-19",
+      "source": "Shonen Jump",
+      "url": "https://www.shonenjump.com/p/re/top/jumpfesta/",
+      "tags": ["Eventos"],
+      "priority": 70
     },
     {
-      "title": "Manhwa-Based Live-Action Series The Blue Road Releases Teaser Trailer Ahead of November 20 Premiere",
-      "summary": "Seok-gu Son, Eita Nagayama star in series based on 2002 Korean-Japanese collaborative comic",
-      "date": "2026-10-23",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/news/2026-10-23/manhwa-based-live-action-series-the-blue-road-releases-teaser-trailer-ahead-of-november-20-premiere/.243124",
-      "tags": [
-        "Tráiler",
-        "Estrenos"
-      ],
-      "priority": 54
+      "title": "Jujutsu Kaisen tiene escenario en Jump Festa",
+      "summary": "Su presentación está programada para el sábado 19 de diciembre, de 15:25 a 15:55, hora de Japón. La web oficial reúne el programa y las actividades de la serie.",
+      "date": "2026-12-19",
+      "source": "Jujutsu Kaisen · web oficial",
+      "url": "https://jujutsukaisen.jp/jf2027/",
+      "tags": ["Eventos", "Jujutsu Kaisen"],
+      "priority": 60
     },
     {
-      "title": "The Ramparts of Ice Season 2 Anime Streams English Dub Trailer",
-      "summary": "2nd season debuted on Thursday",
-      "date": "2026-10-01",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/news/2026-10-01/the-ramparts-of-ice-season-2-anime-streams-english-dub-trailer/.242386",
-      "tags": [
-        "Tráiler",
-        "Estrenos"
-      ],
-      "priority": 46
-    },
-    {
-      "title": "Eleceed TV Anime's English-Subtitled Trailer Reveals April 2027 Delay",
-      "summary": "Anime previously announced to debut this year",
-      "date": "2026-10-21",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/news/2026-10-21/eleceed-tv-anime-english-subtitled-trailer-reveals-april-2027-delay/.243063",
-      "tags": [
-        "Tráiler"
-      ],
-      "priority": 46
-    },
-    {
-      "title": "Black Clover Joins Fortnite Battle Royale for Annual Fortnightmares Event",
-      "summary": "Just in time for the new anime's premiere",
-      "date": "2026-10-04",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/interest/2026-10-04/black-clover-joins-fortnite-battle-royale-for-annual-fortnightmares-event/.242475",
-      "tags": [
-        "Estrenos"
-      ],
-      "priority": 44
-    },
-    {
-      "title": "Crunchyroll Streams New Battle Spirits TV Anime",
-      "summary": "Anime premiered on Tuesday",
-      "date": "2026-10-06",
-      "source": "Anime News Network",
-      "url": "https://www.animenewsnetwork.com/news/2026-10-06/crunchyroll-streams-new-battle-spirits-tv-anime/.242553",
-      "tags": [
-        "Crunchyroll",
-        "Estrenos"
-      ],
-      "priority": 44
+      "title": "Twisted-Wonderland pone fecha al episodio de Savanaclaw",
+      "summary": "Disney+ anuncia el 23 de diciembre para la historia de Savanaclaw. Esta vez, Yu y Grim investigan una serie de accidentes antes del torneo entre residencias.",
+      "date": "2026-12-23",
+      "source": "Disney+",
+      "url": "https://www.disneyplus.com/en-kr/browse/entity-f81ee1cb-3794-4631-a8ff-adcf2c10e1f5",
+      "tags": ["Estrenos"],
+      "priority": 60
     }
   ]
 }

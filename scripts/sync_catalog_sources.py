@@ -145,7 +145,10 @@ def sync(stage, root, args, report):
     historical = [key for key in ordered if key not in active_ids]
     active_limit = (args.max_details * 2 + 2) // 3
     priority = list(dict.fromkeys(active[:active_limit] + historical[:args.max_details - active_limit] + ordered))
-    ids = list(dict.fromkeys(args.ids + new_ids[:args.max_new] + priority[:args.max_details]))
+    visible_upcoming = [] if args.no_discovery else [
+        item["mal_id"] for item in read_json(root / "anime-upcoming.json")["items"]
+        if item["mal_id"] in by_id]
+    ids = list(dict.fromkeys(args.ids + visible_upcoming + new_ids[:args.max_new] + priority[:args.max_details]))
     for position, anime_id in enumerate(ids):
         print(f"[DETAIL] {position + 1}/{len(ids)} MAL {anime_id}", flush=True)
         # Do not silently continue with half a successful catalogue update.

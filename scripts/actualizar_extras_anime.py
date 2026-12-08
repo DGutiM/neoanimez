@@ -11,7 +11,7 @@ import shutil
 import time
 import uuid
 
-from catalog_sources import CatalogClient, SourceError, atomic_json, now
+from catalog_sources import CatalogClient, NotFound, SourceError, atomic_json, now
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKS = 64
@@ -253,7 +253,7 @@ def refresh(root=ROOT, *, limit=80, ids=(), offline=False, bootstrap=False, max_
                 if offline and "Sin cache" in str(error):
                     report["kept_on_error"].append({"mal_id": anime_id, "resource": resource, "error": str(error)})
                     continue
-                consecutive_errors += 1
+                consecutive_errors = 0 if isinstance(error, NotFound) else consecutive_errors + 1
                 previous = state["failures"].setdefault(key, {}).get(resource, {})
                 attempts = previous.get("attempts", 0) + 1
                 state["failures"][key][resource] = {

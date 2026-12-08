@@ -8,13 +8,15 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import sys
 from unittest.mock import patch
 import urllib.error
 
 from catalog_sources import CatalogClient, MissingAnime, NotFound, SourceError, normalize_edge, require_anilist_permission
 from catalog_transition import (assert_preserved, date_value, edge_signature, load_published_graph,
-                                merge_anime, seed_graph, introduces_cycle)
+                                merge_anime, seed_graph, introduces_cycle, conflicting_components)
 from sync_catalog_sources import promote
+import curar_upcoming
 import generar_arboles_sagas as trees
 
 
@@ -65,6 +67,15 @@ class Providers(unittest.TestCase):
         with patch.object(self.client, "_request", return_value=({"data": value}, "now")):
             with self.assertRaises(SourceError):
                 self.client.anime(1)
+
+    def test_optional_resource_absence_differs_from_outage(self):
+        with patch.object(self.client, "_request", side_effect=NotFound("404")):
+            with self.assertRaises(NotFound):
+                self.client.extra(1, "themes")
+        with patch.object(self.client, "_request", side_effect=[NotFound("404"), SourceError("offline")]):
+            with self.assertRaises(SourceError) as caught:
+                self.client.extra(1, "themes")
+            self.assertNotIsInstance(caught.exception, NotFound)
 
     def test_partial_pagination_never_returns_first_page(self):
         with patch.object(self.client, "_request", side_effect=[
@@ -166,6 +177,12 @@ class Preservation(unittest.TestCase):
         with self.assertRaises(ValueError):
             assert_preserved([self.local], [])
 
+    def test_delayed_premiere_replaces_old_date_without_inventing_a_day(self):
+        self.local.update(airing_status="Not yet aired", aired_from="2026-12-14", year=2026)
+        updated = merge_anime(self.local, remote(status="Not yet aired", aired={"from": "2027-02"}), {})
+        self.assertEqual((updated["aired_from"], updated["year"]), ("2027-02", 2027))
+        assert_preserved([self.local], [updated])
+
     def test_mal_score_pair_can_refresh_after_provenance_known(self):
         self.local["_catalog_sync"] = {"score_source": "myanimelist"}
         value = merge_anime(self.local, remote(score=8.1, scored_by=200), {})
@@ -173,6 +190,33 @@ class Preservation(unittest.TestCase):
 
 
 class Promotion(unittest.TestCase):
+    def test_disputed_sagas_do_not_block_unrelated_updates(self):
+        before = {(1,2), (3,4), (5,6)}
+        proposed = {(1,2), (2,1), (4,7), (5,6), (6,8)}
+        self.assertEqual(conflicting_components(before, proposed), {1,2,3,4,7})
+
+    def test_upcoming_year_only_not_lost_or_duplicated(self):
+        year = curar_upcoming.dt.date.today().year
+        def film(key, when, season):
+            return {"mal_id": key, "title": str(key), "airing_status": "Not yet aired",
+                    "upcoming_year": when, "upcoming_season": season}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            main, extra, output = (root / name for name in ("main", "extra", "out"))
+            main.write_text(json.dumps({"meta":{"year":year}, "sections":{"unknown":[1,2]},
+                                        "items":[film(1,year,"unknown"),film(2,None,"unknown")]}))
+            extra.write_text(json.dumps({"meta":{"year":year+1}, "items":[film(3,year+1,"unknown"),
+                                         film(4,year+1,"winter"), dict(film(5,year+1,"winter"),airing_status="Finished Airing")]}))
+            with patch.object(sys, "argv", ["curar", "--input", str(main), "--output", str(output),
+                                           "--master", str(root/"none"), "--extra-year-input", str(extra)]):
+                curar_upcoming.main()
+            sections = json.loads(output.read_text())["sections"]
+            self.assertEqual(sections[f"unknown_{year+1}"], [3])
+            self.assertEqual(sections[f"unknown_{year}"], [1])
+            self.assertEqual(sections["unknown"], [2])
+            self.assertEqual(sections[f"winter_{year+1}"], [4])
+            self.assertEqual(sorted(key for ids in sections.values() for key in ids), [1,2,3,4])
+
     def test_interrupted_copy_rolls_back(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -76,8 +76,12 @@ def merge_anime(local, remote, report):
     for field in ("aired_from", "aired_to"):
         incoming, previous = date_value(proposed.get(field)), date_value(item.get(field))
         if incoming and incoming != previous:
-            if not previous or incoming.startswith(previous):
+            rescheduled = (field == "aired_from" and old_status == "Not yet aired"
+                           and status in STATUSES and not previous.startswith(incoming))
+            if not previous or incoming.startswith(previous) or rescheduled:
                 item[field] = incoming
+                if field == "aired_from" and old_status == "Not yet aired":
+                    item["year"] = int(incoming[:4])
             else:
                 note(report, anime_id, field, item.get(field), incoming)
     if not item.get("year") and proposed.get("year"):
@@ -181,6 +185,29 @@ def introduces_cycle(previous, candidate):
     return False
 
 
+def conflicting_components(previous, proposed):
+    from collections import defaultdict
+    neighbors = defaultdict(set)
+    for a, b in previous | proposed:
+        neighbors[a].add(b)
+        neighbors[b].add(a)
+    visited, keep = set(), set()
+    for start in neighbors:
+        if start in visited:
+            continue
+        stack, component = [start], {start}
+        while stack:
+            targets = neighbors[stack.pop()] - component
+            component.update(targets)
+            stack.extend(targets)
+        visited.update(component)
+        before = {(a, b) for a in component for b in neighbors[a] if (a, b) in previous}
+        after = {(a, b) for a in component for b in neighbors[a] if (a, b) in proposed}
+        if not before.issubset(after) or introduces_cycle(before, after):
+            keep.update(component)
+    return keep
+
+
 def refresh_graph(root, catalog, full_records, report):
     root = Path(root)
     old_nodes, old_timelines = load_published_graph(root)
@@ -250,12 +277,27 @@ def refresh_graph(root, catalog, full_records, report):
     candidate_relations, _ = relations.build_public_payload(catalog, direct)
     old_pairs = {(int(key), target) for key, value in previous["relations"].items() for target in value["sequels"]}
     new_pairs = {(int(key), target) for key, value in candidate_relations["relations"].items() for target in value["sequels"]}
-    if old_pairs.issubset(new_pairs) and not introduces_cycle(old_pairs, new_pairs):
-        candidate_relations["sources"] = ["Published baseline", "MyAnimeList via Tenrai/Jikan-Edge"]
-        atomic_json(root / "anime-relations.json", candidate_relations)
-        report["relations_update"] = {"before_edges": len(old_pairs), "after_edges": len(new_pairs)}
-    else:
-        report["relations_update"] = "kept_published_navigation_conflict"
+    kept = conflicting_components(old_pairs, new_pairs)
+    if kept:
+        links = candidate_relations["relations"]
+        for anime_id in kept:
+            key = str(anime_id)
+            if key in previous["relations"]:
+                links[key] = previous["relations"][key]
+            else:
+                links.pop(key, None)
+        series, navigation, stats = relations.build_series_navigation(by_id, links)
+        candidate_relations.update(series=series, navigation=navigation, series_count=stats["series_count"],
+                                   anime_with_relations=len(links))
+        new_pairs = {(int(key), target) for key, value in links.items() for target in value["sequels"]}
+        candidate_relations["watch_order"].update(narrative_edges=len(new_pairs),
+                                                   preserved_component_nodes=len(kept))
+    if not old_pairs.issubset(new_pairs) or introduces_cycle(old_pairs, new_pairs):
+        raise SourceError("Conflicto al conservar la navegacion publicada")
+    candidate_relations["sources"] = ["Published baseline", "MyAnimeList via Tenrai/Jikan-Edge"]
+    atomic_json(root / "anime-relations.json", candidate_relations)
+    report["relations_update"] = {"before_edges": len(old_pairs), "after_edges": len(new_pairs),
+                                  "kept_component_ids": sorted(kept)}
 
 
 def build_upcoming_files(root, catalog, remote_items, years):

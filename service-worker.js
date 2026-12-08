@@ -1,4 +1,4 @@
-const CACHE_VERSION = '20261025-sources-ed25df4be2';
+const CACHE_VERSION = '20261208-sources-133d162c3b';
 const SHELL_CACHE = `neoanimez-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `neoanimez-data-${CACHE_VERSION}`;
 

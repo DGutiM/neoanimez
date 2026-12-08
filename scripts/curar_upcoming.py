@@ -263,6 +263,18 @@ def main() -> int:
     for section_id in section_order:
         selected_ids.update(curated_sections.get(section_id, []))
 
+    def include_year_only(candidates, year, limit):
+        waiting = sorted((item for item in candidates if real_upcoming_year(item) == year
+                          and not season_for_year(item, year)), key=sort_key)
+        ids = [int(item["mal_id"]) for item in waiting if int(item["mal_id"]) not in selected_ids][:limit]
+        if ids:
+            key = f"unknown_{year}"
+            curated_sections[key] = ids
+            section_order.append(key)
+            section_labels[key] = f"{year} · Temporada por confirmar"
+            selected_ids.update(ids)
+
+    include_year_only(filtered_items, main_year, args.season)
     for extra_input in args.extra_year_input:
         extra_payload = load_json(extra_input)
         if not isinstance(extra_payload, dict) or not isinstance(extra_payload.get("items"), list):
@@ -304,10 +316,11 @@ def main() -> int:
             section_order.append(section_id)
             section_labels[section_id] = f"{SEASON_LABELS[season_id]} {extra_year}"
             selected_ids.update(section_ids)
+        include_year_only(extra_items, extra_year, args.extra_year_top)
 
     unknown_source_ids = [
         anime_id for anime_id in source_sections.get("unknown", [])
-        if safe_int(anime_id) not in selected_ids
+        if safe_int(anime_id) not in selected_ids and not real_upcoming_year(items_by_id.get(safe_int(anime_id), {}))
     ]
     curated_sections["unknown"] = unique_existing_ids(
         unknown_source_ids,
